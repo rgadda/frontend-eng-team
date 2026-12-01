@@ -5,7 +5,7 @@
     "email": "rajivgadda@gmail.com"
   },
   "metadata": {
-    "description": "Private marketplace for the frontend team's Claude Code plugins. Distributes versioned subagents (repo-explorer, frontend-reviewer, test-runner, prod-readiness, 25-item verifier) and skills (component-conventions, pr-prep, pm-clarify, loop-engineering) across team repos."
+    "description": "Private marketplace for the frontend team's Claude Code plugins. Distributes versioned subagents (repo-explorer, frontend-reviewer, test-runner, prod-readiness, spec-reviewer, 10-bucket verifier) and skills (component-conventions, pr-prep, pm-clarify, loop-engineering) across team repos."
   },
   "plugins": [
     {
