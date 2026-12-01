@@ -22,14 +22,14 @@ $ARGUMENTS
 2. The skill will:
    a. Read `branch-prd.md` at the project root (fail fast if missing — no PRD
       means no feature in flight to clarify).
-   b. Grep `.agents/memory/clarifications.jsonl` for the current branch to check
+   b. Grep `$(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/clarifications.jsonl` for the current branch to check
       whether this or a similar question has already been answered (skip this
       check if the memory file does not exist).
    c. Answer the question grounded in the PRD's acceptance criteria, scope, and
       constraints when possible.
    d. If the PRD does not cover the question, draft a clean question for the
       human PM and mark the record as `status: "escalated"`.
-   e. Append a new record to `.agents/memory/clarifications.jsonl` so future
+   e. Append a new record to `$(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/clarifications.jsonl` so future
       questions on the same branch dedupe against it (skip if the memory
       helper does not exist).
 3. Return one of two outputs (see the skill for the exact templates):

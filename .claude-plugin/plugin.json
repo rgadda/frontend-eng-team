@@ -1,7 +1,7 @@
 {
   "name": "frontend-team",
-  "description": "Frontend team pipeline, agents, skills, and slash commands — all plugin-scoped. Ships 5 subagents (repo-explorer, frontend-reviewer, test-runner, prod-readiness, 10-bucket verifier), 4 skills (component-conventions, pr-prep, pm-clarify, loop-engineering), 9 slash commands (/pipeline, /pipeline-lite, /pm, /pm-clarify, /architect, /implement, /review, /verify, /context), 8 role contracts, and both pipeline orchestrators (pipeline.md, pipeline-lite.md). Plugin command names are auto-namespaced (/frontend-team:pipeline, etc.), so they coexist with repo-local commands. Memory + branch artifacts remain per-repo in Phase 1; relocated in Phase 2.",
-  "version": "0.5.0",
+  "description": "Frontend team pipeline, agents, skills, slash commands, and memory helper — all plugin-scoped. Ships 5 subagents, 4 skills, 9 slash commands (auto-namespaced as /frontend-team:*), 8 role contracts, two pipeline orchestrators, and bin/append.sh — the JSONL memory helper that resolves $HOME/.claude/memory/<repo-slug>-<hash>/ on the user's machine so memory survives outside the target repo. No per-repo bootstrap needed for commands, roles, or memory. Branch artifacts (branch-plan.md / branch-prd.md) still live at repo root for PR-description workflow.",
+  "version": "0.6.0",
   "author": {
     "name": "Rajiv Gadda",
     "email": "rajivgadda@gmail.com"

@@ -9,7 +9,7 @@ The following overrides apply to the base Implementer contract in `.agents/roles
 **What Lite Mode changes:**
 
 - **No plan file.** The task text from the activating prompt IS the spec. Do NOT
-  look for `branch-plan.md`. Do NOT load `.agents/memory/plans.jsonl`.
+  look for `branch-plan.md`. Do NOT load `$(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/plans.jsonl`.
 - **No convention-scouting sub-agent.** Do NOT invoke `frontend-team:repo-explorer`.
   Instead, use `Glob`/`Grep` inline to locate the nearest sibling files, then read
   them directly. Cheaper, still catches obvious pattern violations.

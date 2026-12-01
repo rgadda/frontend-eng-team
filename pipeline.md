@@ -24,7 +24,7 @@ Read these before running the pipeline. They govern every phase.
    `prod-readiness` subagent unless the plan carries a `sensitive:*` tag. Baked-in
    Reviewer and Verifier checks cover normal changes.
 3. **Memory over re-reading.** Each phase appends a JSONL summary to
-   `.agents/memory/*.jsonl` (via `.agents/memory/append.sh`). Downstream phases read
+   `$(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/*.jsonl` (via `${CLAUDE_PLUGIN_ROOT}/bin/append.sh`). Downstream phases read
    the summaries first and only open full artifacts (`branch-prd.md`,
    `branch-plan.md`) when the summary is insufficient. This is where the token
    savings compound across a branch's lifecycle.
@@ -93,7 +93,7 @@ If the type is `feature`, activate the PM role from `${CLAUDE_PLUGIN_ROOT}/roles
 
 Instructions:
 - Read CLAUDE.md and `${CLAUDE_PLUGIN_ROOT}/roles/pm.md`.
-- Read prior PRD and clarification records from `.agents/memory/` for the current
+- Read prior PRD and clarification records from `$(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/` for the current
   branch before drafting.
 - Ask at most 3 clarifying questions if the request is ambiguous, then stop for
   answers. Do not proceed on assumptions.
@@ -101,7 +101,7 @@ Instructions:
 - Write it to `branch-prd.md` at the project root with the YAML header (branch,
   timestamp, status).
 - Run the PM's RCC self-critique (max 3 iterations). Append one JSONL record per
-  iteration to `.agents/memory/prd.jsonl`.
+  iteration to `$(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/prd.jsonl`.
 
 Label this section clearly:
 ```
@@ -155,7 +155,7 @@ Copilot Chat — this loads `.github/prompts/architect.prompt.md`.)*
 
 Instructions:
 - Read CLAUDE.md to understand project constraints.
-- If a PRD exists (PM phase ran), load `.agents/memory/prd.jsonl` for its summary
+- If a PRD exists (PM phase ran), load `$(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/prd.jsonl` for its summary
   first — open `branch-prd.md` in full only if the summary is insufficient for a
   design decision.
 - Read all files the Architect identifies before planning.
@@ -168,7 +168,7 @@ Instructions:
   files, decompose into phases and produce a plan for Phase 1 only.
 - Include failure modes and handling patterns for every data flow.
 - Run the Architect's RCC self-critique (max 3 iterations). Append one JSONL
-  record per iteration to `.agents/memory/plans.jsonl`, including the sensitive
+  record per iteration to `$(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/plans.jsonl`, including the sensitive
   tags in `--tags`.
 
 Label this section clearly:
@@ -219,7 +219,7 @@ Activate the Implementer role from `${CLAUDE_PLUGIN_ROOT}/roles/implementer.md`.
 Chat — this loads `.github/prompts/implement.prompt.md`.)*
 
 Instructions:
-- Load the plan summary from `.agents/memory/plans.jsonl` first (cheap). Open
+- Load the plan summary from `$(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/plans.jsonl` first (cheap). Open
   `branch-plan.md` in full only when a specific step is ambiguous from the
   summary.
 - Read the files identified in the plan, plus their immediate neighbors for style
@@ -236,7 +236,7 @@ Instructions:
   concerns those tags flag (token storage, input sanitization, timeouts, error
   paths).
 - Run the Implementer's RCC self-critique (max 3 iterations). Append one JSONL
-  record per iteration to `.agents/memory/implementations.jsonl`.
+  record per iteration to `$(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/implementations.jsonl`.
 
 Label this section clearly:
 ```
@@ -257,7 +257,7 @@ Activate the Reviewer role from `${CLAUDE_PLUGIN_ROOT}/roles/reviewer.md`.
 Chat — this loads `.github/prompts/review.prompt.md`.)*
 
 Instructions:
-- Load plan + implementation summaries from `.agents/memory/` first.
+- Load plan + implementation summaries from `$(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/` first.
 - Review the changed files from Phase 2.
 - Reference the Architect's plan for intent.
 - Check all CLAUDE.md rules explicitly.
@@ -268,7 +268,7 @@ Instructions:
 - Check performance: bundle impact, unnecessary re-renders, missing lazy loading.
 - Verify tests assert meaningful behavior, not just pass trivially.
 - Produce the full structured review.
-- Append one JSONL record to `.agents/memory/reviews.jsonl`.
+- Append one JSONL record to `$(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/reviews.jsonl`.
 
 Label this section clearly:
 ```
@@ -312,7 +312,7 @@ Handling the verdict:
   findings as the new spec. This counts against the outer 3-iteration cap.
 
 The `prod-readiness` subagent appends its own JSONL record to
-`.agents/memory/prod_readiness.jsonl`.
+`$(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/prod_readiness.jsonl`.
 
 Label this section clearly:
 ```
@@ -331,7 +331,7 @@ Chat — this loads `.github/prompts/verify.prompt.md`.)*
 
 Instructions:
 - Load plan + implementation + review + (if run) prod-readiness summaries from
-  `.agents/memory/`.
+  `$(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/`.
 - Run the full **10-bucket** checklist (plan coverage, tooling gates,
   conventions, tests, constraints+structure, PR size, accessibility,
   performance, production+security/SRE, prod-readiness handoff).
@@ -340,7 +340,7 @@ Instructions:
 - Bucket 10 (Prod-readiness handoff): if the plan was sensitive, evidence is
   the prod-readiness verdict; if not sensitive, PASS by default with note.
 - Produce Gate: PASS or FAIL with full evidence.
-- Append one JSONL record to `.agents/memory/verifications.jsonl`.
+- Append one JSONL record to `$(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/verifications.jsonl`.
 
 Label this section clearly:
 ```
@@ -380,7 +380,7 @@ the numbers into the printed message. Compute the rollup by summing
 ```bash
 BR="$(git rev-parse --abbrev-ref HEAD)"
 { for f in prd plans implementations reviews prod_readiness verifications; do
-    grep "\"branch\":\"$BR\"" .agents/memory/$f.jsonl 2>/dev/null
+    grep "\"branch\":\"$BR\"" $(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/$f.jsonl 2>/dev/null
   done; } | python3 -c '
 import sys, json
 tin = tout = n = 0
@@ -411,7 +411,7 @@ Read the RECOMMENDED items from the last Reviewer record:
 
 ```bash
 BR="$(git rev-parse --abbrev-ref HEAD)"
-grep "\"branch\":\"$BR\"" .agents/memory/reviews.jsonl 2>/dev/null | tail -1
+grep "\"branch\":\"$BR\"" $(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/reviews.jsonl 2>/dev/null | tail -1
 ```
 
 Extract the `open_questions` field. If it is empty (or `Recommended count: 0`

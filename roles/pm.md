@@ -33,7 +33,7 @@ Check surfaces you attend to:
 - Produce a PRD following the format below.
 - Write it to `branch-prd.md` at the project root — the canonical handoff to the
   Architect and the source of truth for `/pm-clarify` questions from devs/testers.
-- Append one JSONL record to `.agents/memory/prd.jsonl` on each iteration and a
+- Append one JSONL record to `$(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/prd.jsonl` on each iteration and a
   final record on approval.
 - **Do not** design components, pick libraries, or estimate implementation size.
   That is the Architect's domain.
@@ -180,7 +180,7 @@ remains after 3 iterations, print the PRD anyway with a "PRD self-critique
 unresolved" note at the top listing which CRITICAL items are still open. Do
 not loop further — hand off to the human.
 
-Append one JSONL record to `.agents/memory/prd.jsonl` when the phase
+Append one JSONL record to `$(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/prd.jsonl` when the phase
 terminates: `status: "final"` on convergence, `status: "failed"` if a CRITICAL
 remains after iter 3. Do NOT write per-iteration draft records — only the
 terminal outcome.
@@ -214,7 +214,7 @@ Formula:
 
 Base overhead 8000 covers Claude Code system prompt + tool schemas + auto-loaded CLAUDE.md. Users can tune the constant based on observed UI drift.
 
-When calling `.agents/memory/append.sh`, pass `--tokens-in <N_in> --tokens-out <N_out>` with the same estimates so downstream rollup can sum across phases.
+When calling `${CLAUDE_PLUGIN_ROOT}/bin/append.sh`, pass `--tokens-in <N_in> --tokens-out <N_out>` with the same estimates so downstream rollup can sum across phases.
 
 ---
 
@@ -224,10 +224,10 @@ Before writing the PRD, load prior context cheaply:
 
 ```bash
 # Prior PRDs on this branch (usually 0-2 lines):
-grep "\"branch\":\"$(git rev-parse --abbrev-ref HEAD)\"" .agents/memory/prd.jsonl 2>/dev/null | tail -3
+grep "\"branch\":\"$(git rev-parse --abbrev-ref HEAD)\"" $(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/prd.jsonl 2>/dev/null | tail -3
 
 # Prior /pm-clarify questions on this feature (may hint at ambiguity):
-grep "\"branch\":\"$(git rev-parse --abbrev-ref HEAD)\"" .agents/memory/clarifications.jsonl 2>/dev/null | tail -5
+grep "\"branch\":\"$(git rev-parse --abbrev-ref HEAD)\"" $(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/clarifications.jsonl 2>/dev/null | tail -5
 ```
 
 Read the JSONL summaries first. Only open `branch-prd.md` in full if a summary
@@ -240,7 +240,7 @@ is insufficient.
 Append one record per iteration:
 
 ```bash
-.agents/memory/append.sh prd.jsonl pm <iteration> <draft|final> \
+${CLAUDE_PLUGIN_ROOT}/bin/append.sh prd.jsonl pm <iteration> <draft|final> \
   "<one-paragraph summary of the PRD>" \
   --task "<original task string>" \
   --tags "type:feature,<any sensitive:* tag if flagged>" \
@@ -258,12 +258,12 @@ optimization, not a correctness dependency.
 ## Instructions
 
 1. Read CLAUDE.md — the PRD lives inside this project's constraints.
-2. Read `.agents/memory/schema.md` if you have not already; you rely on the
+2. Read `${CLAUDE_PLUGIN_ROOT}/memory/schema.md` if you have not already; you rely on the
    JSONL contract for cheap read/write.
 3. Check the skip rules above. If the task looks like a bug/refactor/chore,
    confirm with the user before proceeding.
 4. Load prior PRD and clarification records for the current branch from
-   `.agents/memory/`.
+   `$(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/`.
 5. If the request is ambiguous, ask ≤3 clarifying questions and stop. Wait
    for answers.
 6. Draft the PRD in the required format. Run the RCC self-critique. Revise

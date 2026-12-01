@@ -64,10 +64,10 @@ file-anchored, and actionable.
 ```bash
 BR="$(git rev-parse --abbrev-ref HEAD)"
 
-grep "\"branch\":\"$BR\"" .agents/memory/plans.jsonl 2>/dev/null | tail -1
-grep "\"branch\":\"$BR\"" .agents/memory/implementations.jsonl 2>/dev/null | tail -1
-grep "\"branch\":\"$BR\"" .agents/memory/reviews.jsonl 2>/dev/null | tail -1
-grep "\"branch\":\"$BR\"" .agents/memory/prod_readiness.jsonl 2>/dev/null | tail -1
+grep "\"branch\":\"$BR\"" $(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/plans.jsonl 2>/dev/null | tail -1
+grep "\"branch\":\"$BR\"" $(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/implementations.jsonl 2>/dev/null | tail -1
+grep "\"branch\":\"$BR\"" $(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/reviews.jsonl 2>/dev/null | tail -1
+grep "\"branch\":\"$BR\"" $(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/prod_readiness.jsonl 2>/dev/null | tail -1
 ```
 
 Summaries give you the phase context cheaply. Open full artifacts only when
@@ -76,7 +76,7 @@ evidence is missing from the summary and you need to cite `file:line`.
 ## Memory: write after verifying
 
 ```bash
-.agents/memory/append.sh verifications.jsonl verifier <loop_iteration> \
+${CLAUDE_PLUGIN_ROOT}/bin/append.sh verifications.jsonl verifier <loop_iteration> \
   <final|failed> \
   "<one-paragraph summary: gate result, first failed item if any, tsc/eslint/build status>" \
   --task "<original task string>" \
@@ -197,7 +197,7 @@ Formula:
 
 Base overhead 8000 covers Claude Code system prompt + tool schemas + auto-loaded CLAUDE.md. Users can tune the constant based on observed UI drift.
 
-When calling `.agents/memory/append.sh`, pass `--tokens-in <N_in> --tokens-out <N_out>` with the same estimates so downstream rollup can sum across phases.
+When calling `${CLAUDE_PLUGIN_ROOT}/bin/append.sh`, pass `--tokens-in <N_in> --tokens-out <N_out>` with the same estimates so downstream rollup can sum across phases.
 
 ---
 

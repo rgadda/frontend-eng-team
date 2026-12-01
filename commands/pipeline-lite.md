@@ -27,13 +27,13 @@ Follow that file for:
 - Phase L1 (Implementer-lite) — task text IS the spec, 5-item Lite Checklist
 - Phase L2 (Reviewer-lite) — 7-item CRITICAL-only checklist, binary verdict
 - Verdict handling (APPROVE / REQUEST CHANGES with fix|escalate|merge|abort choice)
-- JSONL memory writes tagged `lite:true` (`.agents/memory/*.jsonl` in the target repo, if present)
+- JSONL memory writes tagged `lite:true` (`$(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/*.jsonl` in the target repo, if present)
 
 **Role definitions are in `${CLAUDE_PLUGIN_ROOT}/roles/`:**
 - Implementer: `${CLAUDE_PLUGIN_ROOT}/roles/implementer.md` (with `## Lite Mode` section) — or `implementer-lite.md` self-contained variant
 - Reviewer: `${CLAUDE_PLUGIN_ROOT}/roles/reviewer.md` (with `## Lite Mode` section) — or `reviewer-lite.md` self-contained variant
 
-**Memory (repo-scoped, Phase 1 unchanged):** `.agents/memory/schema.md` + `.agents/memory/append.sh` if present.
+**Memory (plugin-scoped, since Phase 2):** schema is shipped at `${CLAUDE_PLUGIN_ROOT}/memory/schema.md`. Appends via `${CLAUDE_PLUGIN_ROOT}/bin/append.sh` land at `$HOME/.claude/memory/<repo-slug>-<hash>/` on the user's machine. No per-repo memory directory is required.
 
 ---
 

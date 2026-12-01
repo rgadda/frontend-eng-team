@@ -154,7 +154,7 @@ CRITICAL remains after 3 iterations, print the plan with a "RCC unresolved"
 note at the top listing the open CRITICALs. Do not loop further — hand off to
 the human at the approval gate.
 
-Append one JSONL record to `.agents/memory/plans.jsonl` when the phase
+Append one JSONL record to `$(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/plans.jsonl` when the phase
 terminates: `status: "final"` on convergence, `status: "failed"` if a CRITICAL
 remains after iter 3. Do NOT write per-iteration draft records — only the
 terminal outcome. Include the sensitive tags in `--tags`.
@@ -169,13 +169,13 @@ Before writing the plan, load cheap context:
 BR="$(git rev-parse --abbrev-ref HEAD)"
 
 # PRD summary (if this is a feature — skip if bug/refactor):
-grep "\"branch\":\"$BR\"" .agents/memory/prd.jsonl 2>/dev/null | tail -1
+grep "\"branch\":\"$BR\"" $(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/prd.jsonl 2>/dev/null | tail -1
 
 # Prior plan drafts on this branch (staleness / iteration awareness):
-grep "\"branch\":\"$BR\"" .agents/memory/plans.jsonl 2>/dev/null | tail -3
+grep "\"branch\":\"$BR\"" $(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/plans.jsonl 2>/dev/null | tail -3
 
 # Verifier FAIL findings from prior loops (informs constraint choices):
-grep "\"branch\":\"$BR\"" .agents/memory/verifications.jsonl 2>/dev/null | tail -2
+grep "\"branch\":\"$BR\"" $(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/verifications.jsonl 2>/dev/null | tail -2
 ```
 
 Read the summaries first. Open the full `branch-prd.md` only if the PRD summary
@@ -186,7 +186,7 @@ is insufficient for a design decision.
 ## Memory: write once per phase (final iteration only)
 
 ```bash
-.agents/memory/append.sh plans.jsonl architect <final_iter> <final|failed> \
+${CLAUDE_PLUGIN_ROOT}/bin/append.sh plans.jsonl architect <final_iter> <final|failed> \
   "<one-paragraph summary: scope, phase, load-bearing decisions>" \
   --task "<original task string>" \
   --tags "type:<feature|bugfix|refactor|chore>,<any sensitive:* tags>" \
@@ -226,7 +226,7 @@ Formula:
 
 Base overhead 8000 covers Claude Code system prompt + tool schemas + auto-loaded CLAUDE.md. Users can tune the constant based on observed UI drift.
 
-When calling `.agents/memory/append.sh`, pass `--tokens-in <N_in> --tokens-out <N_out>` with the same estimates so downstream rollup can sum across phases.
+When calling `${CLAUDE_PLUGIN_ROOT}/bin/append.sh`, pass `--tokens-in <N_in> --tokens-out <N_out>` with the same estimates so downstream rollup can sum across phases.
 
 ---
 

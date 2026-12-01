@@ -96,10 +96,10 @@ APPROVE / APPROVE WITH CHANGES / REQUEST CHANGES
 BR="$(git rev-parse --abbrev-ref HEAD)"
 
 # Plan summary + sensitive tags (anchors your review on intent):
-grep "\"branch\":\"$BR\"" .agents/memory/plans.jsonl 2>/dev/null | tail -1
+grep "\"branch\":\"$BR\"" $(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/plans.jsonl 2>/dev/null | tail -1
 
 # Implementer summary (what changed, what was flagged):
-grep "\"branch\":\"$BR\"" .agents/memory/implementations.jsonl 2>/dev/null | tail -1
+grep "\"branch\":\"$BR\"" $(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/implementations.jsonl 2>/dev/null | tail -1
 ```
 
 Read the summaries first. Open `branch-plan.md` in full only if the summary
@@ -110,7 +110,7 @@ does not tell you the intent behind a specific decision.
 ## Memory: write after reviewing
 
 ```bash
-.agents/memory/append.sh reviews.jsonl reviewer 1 final \
+${CLAUDE_PLUGIN_ROOT}/bin/append.sh reviews.jsonl reviewer 1 final \
   "<one-paragraph summary: verdict, headline CRITICAL, size check result>" \
   --task "<original task string>" \
   --tags "<same tags as the plan>" \
@@ -151,7 +151,7 @@ Formula:
 
 Base overhead 8000 covers Claude Code system prompt + tool schemas + auto-loaded CLAUDE.md. Users can tune the constant based on observed UI drift.
 
-When calling `.agents/memory/append.sh`, pass `--tokens-in <N_in> --tokens-out <N_out>` with the same estimates so downstream rollup can sum across phases.
+When calling `${CLAUDE_PLUGIN_ROOT}/bin/append.sh`, pass `--tokens-in <N_in> --tokens-out <N_out>` with the same estimates so downstream rollup can sum across phases.
 
 ---
 

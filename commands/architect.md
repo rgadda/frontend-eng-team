@@ -22,11 +22,11 @@ $ARGUMENTS
    required output format, RCC self-critique loop, JSONL memory contract, and
    constraints for this role. Follow it exactly.
 3. **Read `CLAUDE.md`.** All project rules apply to your plan.
-4. Load prior-phase summaries cheaply from `.agents/memory/` (if present in this repo):
+4. Load prior-phase summaries cheaply from `$(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/` (if present in this repo):
    - PRD summary from `prd.jsonl` if a PRD exists on this branch (feature work).
    - Prior plan drafts from `plans.jsonl` if this is an iteration on an existing plan.
    - Verifier FAIL findings from `verifications.jsonl` if you're re-entering after a FAIL loop.
-   - If `.agents/memory/` does not exist in this repo, skip memory reads silently — the role's memory contract degrades gracefully.
+   - If `$(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/` does not exist in this repo, skip memory reads silently — the role's memory contract degrades gracefully.
 5. Read the source files relevant to the task before planning. Do not guess at file contents.
 6. Produce the structured plan output exactly as specified in `${CLAUDE_PLUGIN_ROOT}/roles/architect.md`
    (Summary, Phase budget, Files to read, Implementation steps, Constraints for the Implementer, Risks, Open questions).
@@ -34,8 +34,8 @@ $ARGUMENTS
    `sensitive:payments`, `sensitive:network`, `sensitive:reliability`) in the Constraints
    section as `Tags: sensitive:...` if the change touches any of those risk surfaces.
    The pipeline reads these to decide whether to invoke the `prod-readiness` subagent later.
-8. Run the RCC self-critique loop (max 3 iterations). If `.agents/memory/append.sh` exists,
-   append one JSONL record per iteration to `.agents/memory/plans.jsonl` via that helper.
+8. Run the RCC self-critique loop (max 3 iterations). If `${CLAUDE_PLUGIN_ROOT}/bin/append.sh` exists,
+   append one JSONL record per iteration to `$(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/plans.jsonl` via that helper.
    If it does not exist, print a one-line warning and continue.
 9. Do not write any production code. Your output is a plan.
 
