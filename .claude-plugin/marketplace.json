@@ -11,7 +11,7 @@
     {
       "name": "frontend-team",
       "source": "./",
-      "description": "Frontend team pipeline: subagents (repo-explorer, frontend-reviewer, test-runner, prod-readiness, verifier), skills (component-conventions, pr-prep, pm-clarify, loop-engineering), 9 slash commands and 8 role contracts now plugin-scoped — no per-repo bootstrap needed for commands + roles. React 18 + TypeScript + Vite + Axios + CSS Modules + Jest/RTL + Playwright conventions inlined. Verifier is 10-bucket with baked-in Security + SRE gates; prod-readiness fires on plans tagged sensitive:*.",
+      "description": "Frontend team pipeline: subagents (repo-explorer, frontend-reviewer, test-runner, prod-readiness, spec-reviewer, verifier), skills (component-conventions, pr-prep, pm-clarify, loop-engineering), 9 slash commands and 8 role contracts now plugin-scoped — no per-repo bootstrap needed for commands + roles. React 18 + TypeScript + Vite + Axios + CSS Modules + Jest/RTL + Playwright conventions inlined. Verifier is 10-bucket with baked-in Security + SRE gates; prod-readiness fires on plans tagged sensitive:*.",
       "version": "0.5.0"
     }
   ]
