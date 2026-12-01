@@ -1,13 +1,33 @@
 #!/usr/bin/env bash
-# ft-bootstrap.sh — install the frontend-team pipeline scaffolding into a target repo.
+# ft-bootstrap.sh — legacy per-repo installer for the frontend-team pipeline.
 #
-# The plugin (subagents + skills) can be enabled globally via ~/.claude/settings.json —
-# see scripts/global-settings.example.json for the snippet. But the pipeline itself
-# (role definitions, slash commands, memory helper) has to live inside each repo so
-# the slash commands can find .agents/roles/*.md at repo-relative paths.
+# ──────────────────────────────────────────────────────────────────────────
+# AS OF PLUGIN v0.8.0, MOST USERS DO NOT NEED THIS SCRIPT.
 #
-# This script does that per-repo setup in one command. Idempotent — safe to re-run
-# after the team repo updates its role contracts.
+# The plugin now ships commands, roles, orchestrators, JSONL memory helper,
+# stack conventions, subagents, and skills — all plugin-scoped and
+# auto-namespaced as /frontend-team:*. The default install is:
+#
+#     claude plugin marketplace add rgadda/frontend-eng-team --scope user
+#     claude plugin install frontend-team@frontend-team-marketplace --scope user
+#
+# Then in any git repo: /frontend-team:pipeline <task>.
+#
+# RUN THIS SCRIPT ONLY IF:
+#   1. You use GitHub Copilot's paste workflow (needs .agents/roles/ locally).
+#   2. You want per-repo version pinning via the repo's git history.
+#   3. You want a .agents/conventions.md file to override plugin conventions.
+#
+# For the default flow, skip this script entirely.
+# ──────────────────────────────────────────────────────────────────────────
+#
+# What this script installs (unchanged from pre-v0.5.0 behavior):
+#   - .agents/roles/, .agents/pipeline.md, .agents/pipeline-lite.md,
+#     .agents/conventions.md, .agents/memory/{schema.md, append.sh}
+#   - .claude/commands/*.md (un-namespaced /pipeline etc.)
+#   - AGENTS.md (if not already customized)
+#   - gitignore entries for branch-plan.md, branch-prd.md, .agents/memory/*.jsonl
+#   - .claude/settings.local.json allowlist for the legacy repo-local memory helper
 #
 # Usage:
 #   cd /path/to/some-frontend-project
