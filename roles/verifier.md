@@ -5,7 +5,18 @@
 > by loading this file and following its contract.
 >
 > This is the canonical Verifier role definition. It is referenced by Claude Code, Copilot,
-> and any other AI tool that loads `.agents/roles/`.
+> and any other AI tool that loads `${CLAUDE_PLUGIN_ROOT}/roles/`.
+
+---
+
+## Conventions (load before producing output)
+
+Load conventions in this order:
+
+1. `${CLAUDE_PLUGIN_ROOT}/conventions.md` — plugin default. Stack rules for React 18 / TS 5 strict / Vite / Axios / CSS Modules / Jest+RTL / Playwright / accessibility / performance / security baselines, each tagged CRITICAL / RECOMMENDED / OPTIONAL.
+2. `.agents/conventions.md` — **only if this file exists in the target repo.** Project override; treat its rules as deltas layered on top of the plugin default. On direct conflict, the repo rule wins.
+
+Enforce every rule at the severity it specifies.
 
 ---
 
@@ -103,7 +114,7 @@ Do not enumerate sub-items when the bucket passes — the bucket line suffices.
    equivalent) all pass. Any error = FAIL.
 3. **Conventions compliance** — no `any`, no untyped exports, no raw `fetch`,
    no inline static styles, no unapproved deps, no barrel re-exports, no
-   `console.log` in committed code. Anchor: `.agents/conventions.md`.
+   `console.log` in committed code. Anchor: `conventions.md` (per the Conventions section above — plugin default plus any repo override).
 4. **Test coverage** — every new hook and every new interactive component has
    a co-located test asserting real behavior (not trivial/no-op assertions).
 5. **Constraints + file structure** — every Reviewer CRITICAL addressed;

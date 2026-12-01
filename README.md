@@ -30,27 +30,34 @@ flowchart LR
 - **One context, many roles.** Each phase runs under a focused contract (plan, implement, review, verify) instead of one agent doing everything badly.
 - **Cache-friendly.** Role prompts are stable prefixes; only the task payload changes. Expect >90% cache hit on a warm session.
 - **Fails closed where it matters.** Verifier defaults to FAIL. Prod-Readiness fires automatically on `sensitive:*` plans (auth, payments, PII, network, reliability).
-- **Tool-neutral.** Role contracts live in `.agents/` — the same pipeline runs in Claude Code slash commands, GitHub Copilot paste workflows, or any AGENTS.md-aware tool.
+- **Install once, use anywhere.** Everything — commands, roles, orchestrators, JSONL memory helper, stack conventions — ships inside the plugin. No per-repo scaffolding required.
 
 ## Quick start
 
-### Claude Code (full pipeline — recommended)
+### Claude Code (recommended — plugin-only install)
 
 ```bash
 # Once per machine
 claude plugin marketplace add rgadda/frontend-eng-team --scope user
 claude plugin install frontend-team@frontend-team-marketplace --scope user
 
-# Once per target repo
-cd /path/to/your-frontend-project
-ft-bootstrap
-
 # Verify
-/agents    # lists five subagents
-/pipeline  # runs the pipeline
+/plugin list    # frontend-team enabled
 ```
 
+That's it. In any git repo, type `/frontend-team:pipeline <task>` — no per-repo bootstrap. The plugin ships the commands, roles, orchestrators, memory helper, and stack conventions. Memory lands at `~/.claude/memory/<repo-slug>-<hash>/` on your machine.
+
 Full setup + troubleshooting: [scripts/setup-global.md](scripts/setup-global.md).
+
+### Per-repo setup (optional — for Copilot, pinning, or convention overrides)
+
+A legacy `ft-bootstrap` script installs repo-local scaffolding (`.agents/roles/`, `.claude/commands/`, etc.). You only need it if you want:
+
+- **GitHub Copilot in VS Code** — the paste workflow reads role files from `.agents/roles/` in the repo.
+- **Per-repo version pinning** — freeze a specific pipeline version into the repo's git history.
+- **Local convention override** — add `.agents/conventions.md` so the plugin's default conventions are overridden on direct conflict.
+
+See [scripts/setup-global.md](scripts/setup-global.md) for the bootstrap flow.
 
 ### Skills only (any skills.sh-compatible agent)
 
@@ -62,25 +69,28 @@ npx skills add rgadda/frontend-eng-team
 
 The subagents and the full pipeline require Claude Code.
 
-## What's inside
+## What's inside the plugin
 
 | Layer | Items |
 |---|---|
-| **Roles** (`.agents/roles/`) | PM · Architect · Implementer · Reviewer · Prod-Readiness · Verifier |
-| **Orchestrators** (`.agents/`) | `pipeline.md` (full) · `pipeline-lite.md` (small, non-sensitive changes) |
+| **Orchestrators** (plugin root) | `pipeline.md` (full) · `pipeline-lite.md` (small, non-sensitive changes) |
+| **Roles** (`roles/`) | PM · Architect · Implementer (+ lite) · Reviewer (+ lite) · Prod-Readiness · Verifier |
+| **Slash commands** (`commands/`) | `/frontend-team:{pipeline, pipeline-lite, pm, pm-clarify, architect, implement, review, verify, context}` |
 | **Subagents** (`agents/`) | `repo-explorer` · `frontend-reviewer` · `spec-reviewer` · `test-runner` · `prod-readiness` · `verifier` |
 | **Skills** (`skills/`) | `component-conventions` · `pr-prep` · `pm-clarify` · `loop-engineering` |
-| **Metrics** (`scripts/`) | `collect-pr-metrics.ts` — before/after PR velocity report · `claude-usage-report.py` — local Claude Code usage + leak-signal report |
-| **Sample app** (`examples/sample-app/`) | React 18 + TS + Vite fixture the pipeline is tuned against. See [its README](examples/sample-app/README.md). |
+| **Memory helper** (`bin/`) | `append.sh` — writes JSONL to `$HOME/.claude/memory/<repo-slug>-<hash>/` |
+| **Conventions** (plugin root) | `conventions.md` — plugin default; `.agents/conventions.md` in-repo overrides on conflict |
+| **Metrics** (`scripts/`) | `collect-pr-metrics.ts` — PR velocity; `claude-usage-report.py` — Claude Code usage + leak-signal report |
+| **Sample app** (`examples/sample-app/`) | React 18 + TS + Vite fixture the pipeline is tuned against. |
 
 ## Usage
 
 Run the full pipeline on a new feature:
 
 ```
-/pipeline Add a UserProfile component to the settings feature
-          that fetches user data via Axios and displays it
-          with editable fields and form validation
+/frontend-team:pipeline Add a UserProfile component to the settings feature
+                        that fetches user data via Axios and displays it
+                        with editable fields and form validation
 ```
 
 The Architect plans, you approve, then Implementer → Reviewer → Verifier run through. One slash command, one approval gate, one PR-ready output.
@@ -88,33 +98,35 @@ The Architect plans, you approve, then Implementer → Reviewer → Verifier run
 For small changes:
 
 ```
-/pipeline-lite Add a loading spinner to SettingsPanel while user data is fetching
+/frontend-team:pipeline-lite Add a loading spinner to SettingsPanel while user data is fetching
 ```
 
-Lite mode skips PM, Architect, and Verifier. Target cost ≤25K tokens (~55% cheaper than full). A hard entry gate refuses lite mode on any task that mentions auth / payments / PII / tokens / cookies — those always run through `/pipeline`.
+Lite mode skips PM, Architect, and Verifier. Target cost ≤25K tokens (~55% cheaper than full). A hard entry gate refuses lite mode on any task that mentions auth / payments / PII / tokens / cookies — those always run through `/frontend-team:pipeline`.
 
 **When to use which:**
 
 | Situation | Use |
 |---|---|
-| New feature with user-facing behavior | `/pipeline` |
-| Sensitive change (auth, payments, PII, security, reliability) | `/pipeline` — always |
-| Refactor touching multiple modules or a Context / hook / effect / portal | `/pipeline` |
-| Change > 200 LOC or > 3 files | `/pipeline` |
-| Small bugfix, config tweak, copy change, one-file typo | `/pipeline-lite` |
-| CSS-only change, docs update | `/pipeline-lite` |
+| New feature with user-facing behavior | `/frontend-team:pipeline` |
+| Sensitive change (auth, payments, PII, security, reliability) | `/frontend-team:pipeline` — always |
+| Refactor touching multiple modules or a Context / hook / effect / portal | `/frontend-team:pipeline` |
+| Change > 200 LOC or > 3 files | `/frontend-team:pipeline` |
+| Small bugfix, config tweak, copy change, one-file typo | `/frontend-team:pipeline-lite` |
+| CSS-only change, docs update | `/frontend-team:pipeline-lite` |
+
+> Bootstrapped repos (ran `ft-bootstrap`) also get un-namespaced `/pipeline`, `/architect`, etc. from `.claude/commands/`. Both work; the plugin command is the default for non-bootstrapped repos.
 
 ## Works with
 
-- **Claude Code** — slash commands in `.claude/commands/` (`/pm`, `/architect`, `/implement`, `/review`, `/verify`, `/pipeline`, `/pipeline-lite`).
-- **GitHub Copilot in VS Code** — paste-driven workflow, see [`.github/copilot-instructions.md`](.github/copilot-instructions.md).
-- **Any AGENTS.md-aware tool** — root [AGENTS.md](AGENTS.md) routes into `.agents/roles/` and `.agents/pipeline.md`.
+- **Claude Code** — plugin-installed `/frontend-team:*` slash commands work in any git repo without setup.
+- **GitHub Copilot in VS Code** — paste-driven workflow from repo-local `.agents/roles/`; run `ft-bootstrap` once per repo. See [`.github/copilot-instructions.md`](.github/copilot-instructions.md).
+- **Any AGENTS.md-aware tool** — the root [AGENTS.md](AGENTS.md) routes into the plugin's role definitions (or the repo-local copy, if bootstrapped).
 
 ## Tech stack this template is tuned for
 
 React 18 · TypeScript 5 (strict) · Vite · CSS Modules · Axios · Jest + RTL · Playwright · ESLint + Prettier.
 
-Stack-specific conventions live in [`.agents/conventions.md`](.agents/conventions.md). To adapt the template, edit that file plus `CLAUDE.md`; the role contracts themselves are stack-agnostic.
+Stack-specific conventions ship with the plugin at `conventions.md`. To customize per-repo, add `.agents/conventions.md` — it overrides the plugin default on direct conflict. See [`docs/adapting.md`](docs/adapting.md).
 
 ## Docs
 

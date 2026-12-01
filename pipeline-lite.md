@@ -1,6 +1,6 @@
 # Lite Pipeline Orchestrator
 
-> **Compressed sibling of `.agents/pipeline.md`** for small, non-sensitive changes.
+> **Compressed sibling of `${CLAUDE_PLUGIN_ROOT}/pipeline.md`** for small, non-sensitive changes.
 > Two phases only: Implementer → Reviewer. No Architect, no Verifier, no approval gates.
 > Tool-neutral. Referenced by Claude Code `/pipeline-lite`, Copilot, and any other AI agent.
 

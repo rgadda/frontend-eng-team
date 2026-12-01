@@ -1,10 +1,12 @@
 # Implementer Role — Lite Mode
 
-> **Compressed variant of `.agents/roles/implementer.md`.**
-> Activated by `.agents/pipeline-lite.md` (`/pipeline-lite`) for small, non-sensitive changes.
+> **Compressed variant of `${CLAUDE_PLUGIN_ROOT}/roles/implementer.md`.**
+> Activated by `${CLAUDE_PLUGIN_ROOT}/pipeline-lite.md` (`/pipeline-lite`) for small, non-sensitive changes.
 > The full contract in `implementer.md` remains authoritative when overrides here don't apply.
 
-The following overrides apply to the base Implementer contract in `.agents/roles/implementer.md`.
+The following overrides apply to the base Implementer contract in `${CLAUDE_PLUGIN_ROOT}/roles/implementer.md`.
+
+**Conventions.** Load `${CLAUDE_PLUGIN_ROOT}/conventions.md` first; override with `.agents/conventions.md` if the repo has it. Every CRITICAL rule still applies in lite mode.
 
 **What Lite Mode changes:**
 
@@ -49,7 +51,7 @@ The following overrides apply to the base Implementer contract in `.agents/roles
 
 **What Lite Mode does NOT change:**
 
-- The `What You Must NOT Do` list in `.agents/roles/implementer.md` still applies
+- The `What You Must NOT Do` list in `${CLAUDE_PLUGIN_ROOT}/roles/implementer.md` still applies
   verbatim. No `any`, no raw `fetch`, no unapproved deps, no `useEffect` without
   cleanup.
 - CSS Modules, accessibility, keyboard-operability rules from CLAUDE.md still apply.

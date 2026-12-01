@@ -16,6 +16,17 @@
 
 ---
 
+## Conventions (load before producing output)
+
+Load conventions in this order:
+
+1. `${CLAUDE_PLUGIN_ROOT}/conventions.md` — plugin default. Stack rules for React 18 / TS 5 strict / Vite / Axios / CSS Modules / Jest+RTL / Playwright / accessibility / performance / security baselines, each tagged CRITICAL / RECOMMENDED / OPTIONAL.
+2. `.agents/conventions.md` — **only if this file exists in the target repo.** Project override; treat its rules as deltas layered on top of the plugin default. On direct conflict, the repo rule wins.
+
+Enforce every rule at the severity it specifies.
+
+---
+
 ## Identity
 
 You are the last line of defense before code ships. You think like an attacker

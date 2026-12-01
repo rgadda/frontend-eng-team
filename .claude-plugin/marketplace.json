@@ -11,8 +11,8 @@
     {
       "name": "frontend-team",
       "source": "./",
-      "description": "Frontend team pipeline — subagents, skills, slash commands, role contracts, orchestrators, and the JSONL memory helper now all plugin-scoped. Memory lands at $HOME/.claude/memory/<repo-slug>-<hash>/ via bin/append.sh — no .agents/memory/ per repo. Branch artifacts (branch-plan.md / branch-prd.md) still at repo root for PR workflow. React 18 + TypeScript + Vite + Axios + CSS Modules + Jest/RTL + Playwright conventions inlined. 10-bucket verifier with baked-in Security + SRE; prod-readiness fires on plans tagged sensitive:*.",
-      "version": "0.6.0"
+      "description": "Frontend team multi-agent pipeline — commands, roles, orchestrators, JSONL memory helper, conventions, 6 subagents, 4 skills — all plugin-scoped. Default install is one command: no per-repo bootstrap for commands, roles, memory, or conventions. Memory at $HOME/.claude/memory/<repo-slug>-<hash>/. Conventions at ${CLAUDE_PLUGIN_ROOT}/conventions.md; .agents/conventions.md in-repo overrides. Legacy ft-bootstrap script optional — only for Copilot paste workflow, pinning, or convention overrides. 10-bucket verifier with baked-in Security + SRE; prod-readiness fires on plans tagged sensitive:*.",
+      "version": "0.8.0"
     }
   ]
 }

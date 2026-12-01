@@ -1,7 +1,7 @@
 {
   "name": "frontend-team",
-  "description": "Frontend team pipeline, agents, skills, slash commands, and memory helper — all plugin-scoped. Ships 6 subagents (repo-explorer, frontend-reviewer, test-runner, prod-readiness, spec-reviewer, 10-bucket verifier), 4 skills (component-conventions, pr-prep, pm-clarify, loop-engineering), 9 slash commands (auto-namespaced as /frontend-team:*), 8 role contracts, two pipeline orchestrators, and bin/append.sh — the JSONL memory helper that resolves $HOME/.claude/memory/<repo-slug>-<hash>/ on the user's machine so memory survives outside the target repo. No per-repo bootstrap needed for commands, roles, or memory. Branch artifacts (branch-plan.md / branch-prd.md) still live at repo root for PR-description workflow.",
-  "version": "0.6.0",
+  "description": "Frontend team multi-agent pipeline — commands, roles, orchestrators, JSONL memory helper, stack conventions, 6 subagents, and 4 skills, all plugin-scoped. Default install is one command; no per-repo bootstrap for commands, roles, memory, or conventions. Plugin commands auto-namespace as /frontend-team:*. Memory lands at $HOME/.claude/memory/<repo-slug>-<hash>/ via bin/append.sh. Stack conventions (React 18 / TS 5 strict / Vite / Axios / CSS Modules / Jest+RTL / Playwright) ship as conventions.md; a repo's .agents/conventions.md overrides on direct conflict. The legacy ft-bootstrap script is now optional — only needed for GitHub Copilot paste workflow, per-repo version pinning, or convention overrides.",
+  "version": "0.8.0",
   "author": {
     "name": "Rajiv Gadda",
     "email": "rajivgadda@gmail.com"

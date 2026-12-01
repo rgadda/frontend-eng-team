@@ -1,47 +1,55 @@
 # Agent Role Contracts
 
-> **Source of truth:** All role definitions live in `.agents/roles/`.
-> This file is the cross-tool entry point — Claude Code, Copilot, and any other
-> AI agent should start here and load the canonical contracts from `.agents/`.
+> **Source of truth:** since plugin v0.5.0, role definitions ship inside the
+> plugin at `${CLAUDE_PLUGIN_ROOT}/roles/`. A bootstrapped repo (ran
+> `ft-bootstrap`) also has a local copy at `.agents/roles/` for Copilot paste
+> workflow and per-repo pinning.
 
 ---
 
 ## Canonical role definitions
 
-The six roles in the multi-agent pipeline are defined in `.agents/roles/`.
-Two of them are conditional — the pipeline skips them when the task does not
-warrant the extra cost.
+The six roles in the multi-agent pipeline (eight files total, counting the two
+lite-mode variants). Two of the six are conditional — the pipeline skips them
+when the task does not warrant the extra cost.
 
-### [PM](./.agents/roles/pm.md)
+Paths below show both locations:
+- **Plugin-shipped** (default): `${CLAUDE_PLUGIN_ROOT}/roles/<name>.md`
+- **Repo-local** (bootstrapped repos only): `.agents/roles/<name>.md`
+
+### PM — `roles/pm.md`
 - **Purpose:** Turns fuzzy feature requests into precise PRDs (Problem, Scope,
   Acceptance criteria, Success metrics)
-- **Activation:** `/pm` in Claude Code, or load the role file into any other tool
+- **Activation:** `/frontend-team:pm` in Claude Code (plugin) or `/pm` in a
+  bootstrapped repo
 - **When:** New features only. Skipped for bug fixes, refactors, chores, docs.
-- **Artifact:** `branch-prd.md` at project root (transient, gitignored)
-- **Clarify escalation:** `/pm-clarify` — devs/testers ask questions grounded
-  in the PRD, escalate to human PM only when the PRD does not cover it
+- **Artifact:** `branch-prd.md` at project root (transient, gitignore recommended)
+- **Clarify escalation:** `/frontend-team:pm-clarify` — devs/testers ask
+  questions grounded in the PRD, escalate to human PM only when the PRD does
+  not cover it
 
-### [Architect](./.agents/roles/architect.md)
+### Architect — `roles/architect.md`
 - **Purpose:** Decomposes tasks into structured implementation plans
-- **Activation:** `/architect` in Claude Code, or load the role file into any other tool
+- **Activation:** `/frontend-team:architect` (plugin) or `/architect` (repo-local)
 - **Key traits:** Systems thinking, precision, skepticism of complexity, tags
   the plan with `sensitive:*` when the change touches high-risk surfaces
 - **Loop:** RCC self-critique, max 3 iterations
 
-### [Implementer](./.agents/roles/implementer.md)
+### Implementer — `roles/implementer.md` (+ `implementer-lite.md`)
 - **Purpose:** Executes plans with expert-level craft
-- **Activation:** `/implement` in Claude Code, or load the role file into any other tool
+- **Activation:** `/frontend-team:implement` (plugin) or `/implement` (repo-local)
 - **Key traits:** Precision, discipline, production-grade code
 - **Loop:** RCC self-critique, max 3 iterations
+- **Lite variant:** used by `pipeline-lite.md` for small non-sensitive changes
 
-### [Reviewer](./.agents/roles/reviewer.md)
+### Reviewer — `roles/reviewer.md` (+ `reviewer-lite.md`)
 - **Purpose:** Provides structured, actionable feedback — including baked-in
   Security and SRE basics (tokens in `localStorage`, silent catches, missing
   timeouts, missing `useEffect` cleanup)
-- **Activation:** `/review` in Claude Code, or load the role file into any other tool
+- **Activation:** `/frontend-team:review` (plugin) or `/review` (repo-local)
 - **Key traits:** Staff-level review experience, teaching focus
 
-### [Prod-Readiness](./.agents/roles/prod-readiness.md) — conditional
+### Prod-Readiness — `roles/prod-readiness.md` (conditional)
 - **Purpose:** Dedicated Security + SRE pass with a 10-item checklist
 - **Activation:** Invoked automatically by the pipeline **only** when the plan
   carries a `sensitive:*` tag (`sensitive:security`, `sensitive:auth`,
@@ -49,18 +57,20 @@ warrant the extra cost.
   `sensitive:reliability`). Backed by the `prod-readiness` haiku subagent.
 - **Verdict:** PASS / CONCERNS / BLOCK
 
-### [Verifier](./.agents/roles/verifier.md)
-- **Purpose:** Quality gate with a **10-bucket** checklist (plan coverage, tooling gates,
-  conventions, tests, constraints+structure, PR size, accessibility, performance,
-  production+security/SRE, prod-readiness handoff). FAIL expands sub-item detail.
-- **Activation:** `/verify` in Claude Code, or load the role file into any other tool
+### Verifier — `roles/verifier.md`
+- **Purpose:** Quality gate with a **10-bucket** checklist (plan coverage,
+  tooling gates, conventions, tests, constraints+structure, PR size,
+  accessibility, performance, production+security/SRE, prod-readiness
+  handoff). FAIL expands sub-item detail.
+- **Activation:** `/frontend-team:verify` (plugin) or `/verify` (repo-local)
 - **Key traits:** Evidence-based verification, production readiness
 
 ---
 
 ## Pipeline orchestration
 
-The full pipeline is orchestrated in [`.agents/pipeline.md`](./.agents/pipeline.md):
+The full pipeline is orchestrated in `pipeline.md` (plugin root) or
+`.agents/pipeline.md` (bootstrapped repo):
 
 0. **Task classification** — type (feature | bugfix | refactor | chore | docs)
    and sensitivity (`sensitive:*` tags). Determines which phases fire.
@@ -75,129 +85,164 @@ The full pipeline is orchestrated in [`.agents/pipeline.md`](./.agents/pipeline.
 9. **Outer loop:** on FAIL, return to the Implementer with a prioritized issue list (max 3 outer iterations)
 
 Every phase runs an RCC self-critique inner loop (max 3 iterations) and appends
-a summary to `.agents/memory/*.jsonl` — downstream phases read the summaries
-first to save tokens.
+a summary to the memory JSONL — downstream phases read the summaries first to
+save tokens.
+
+---
+
+## Conventions
+
+Stack conventions ship with the plugin at `${CLAUDE_PLUGIN_ROOT}/conventions.md`
+(React 18 / TS 5 strict / Vite / Axios / CSS Modules / Jest+RTL / Playwright /
+accessibility / performance / security baselines, each tagged
+CRITICAL / RECOMMENDED / OPTIONAL).
+
+To override per-repo, add `.agents/conventions.md` — on direct conflict,
+the repo rule wins. (This is what `ft-bootstrap` sets up for repos that
+need to deviate.)
 
 ---
 
 ## Memory
 
-Persistent JSONL memory lives in [`.agents/memory/`](./.agents/memory/):
+Persistent JSONL memory lives at `$HOME/.claude/memory/<repo-slug>-<hash>/`
+by default (resolved by `${CLAUDE_PLUGIN_ROOT}/bin/append.sh`).
 
-- Schema: [`.agents/memory/schema.md`](./.agents/memory/schema.md)
-- Append helper: `.agents/memory/append.sh <file> <phase> <iter> <status> <summary> [flags]`
+In bootstrapped repos using the un-namespaced `/pipeline`, memory still lives
+at `.agents/memory/*.jsonl` via the legacy copy of `append.sh`.
+
+- Schema: `${CLAUDE_PLUGIN_ROOT}/memory/schema.md`
+- Append helper: `${CLAUDE_PLUGIN_ROOT}/bin/append.sh <file> <phase> <iter> <status> <summary> [flags]`
+- Resolve dir: `${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir`
 - Files: `prd.jsonl`, `plans.jsonl`, `implementations.jsonl`, `reviews.jsonl`,
   `prod_readiness.jsonl`, `verifications.jsonl`, `clarifications.jsonl`
-- All memory files are **gitignored** by default — they are personal workspace,
-  not team-shared. Committing them is opt-in per team.
+- Memory is personal workspace; not team-shared.
 
 Downstream phases read summaries with `grep`:
 
 ```bash
-grep "\"branch\":\"$(git rev-parse --abbrev-ref HEAD)\"" .agents/memory/plans.jsonl | tail -1
+MEM_DIR="$(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)"
+grep "\"branch\":\"$(git rev-parse --abbrev-ref HEAD)\"" "$MEM_DIR/plans.jsonl" | tail -1
 ```
 
-Open full artifacts only when a summary is insufficient. This is where the
-token savings compound over the life of a branch.
+Open full artifacts only when a summary is insufficient.
 
 ---
 
 ## How to activate the agents
 
-### Claude Code
+### Claude Code (plugin — recommended)
 
-Slash commands are wired to the canonical definitions:
+Plugin commands are auto-namespaced. From any git repo:
 
 ```
-/pipeline [task]      # Full pipeline orchestration with approval gates
-/pm [task]            # PM role — features only
-/pm-clarify [question]# Dev/tester PRD clarification
-/architect [task]     # Architect role only
-/implement            # Execute the Architect's plan
-/review               # Review the Implementer's changes
-/verify               # Run the 10-bucket quality gate
+/frontend-team:pipeline [task]      # Full pipeline orchestration with approval gates
+/frontend-team:pm [task]            # PM role — features only
+/frontend-team:pm-clarify [question]# Dev/tester PRD clarification
+/frontend-team:architect [task]     # Architect role only
+/frontend-team:implement            # Execute the Architect's plan
+/frontend-team:review               # Review the Implementer's changes
+/frontend-team:verify               # Run the 10-bucket quality gate
+/frontend-team:context              # Seed the session with canonical docs
 ```
 
-Each Claude Code command file in `.claude/commands/` reads the matching `.agents/roles/*.md`
-and follows its contract exactly.
+### Claude Code (bootstrapped repo — optional)
+
+`ft-bootstrap` additionally installs un-namespaced commands into
+`.claude/commands/`:
+
+```
+/pipeline [task]      /architect [task]
+/pm [task]            /implement
+/pm-clarify [question]/review
+                      /verify
+```
+
+They read from the repo-local `.agents/roles/*.md`.
 
 ### Copilot
 
-See [`.github/copilot-instructions.md`](./.github/copilot-instructions.md) for the
-end-to-end paste-driven workflow. In short:
-
-1. Open the relevant `.agents/roles/<role>.md` file.
-2. Paste its contents into the Copilot chat with the directive: "Activate this role and follow its contract."
-3. Provide the task (or the prior phase's output) as input.
+See [`.github/copilot-instructions.md`](./.github/copilot-instructions.md) for
+the end-to-end paste-driven workflow. Copilot needs repo-local `.agents/roles/`
+files, so run `ft-bootstrap` once in each repo before using Copilot with the
+pipeline.
 
 ### Other AI tools
 
-Any tool that supports a project-level instruction file (the `AGENTS.md` convention)
-will land here first. Treat this file as a router: load the role files in `.agents/roles/`
-and the orchestration in `.agents/pipeline.md`, follow the contracts as written, and
-read `CLAUDE.md` for project constraints before producing code.
+Any tool that supports a project-level instruction file (the `AGENTS.md`
+convention) will land here. Treat this file as a router. For tools that can
+read plugin paths via `${CLAUDE_PLUGIN_ROOT}`, point at the plugin roles. For
+tools that can't, bootstrap the repo first and point at `.agents/roles/`.
 
 ---
 
 ## File map
 
+### Plugin install dir (`${CLAUDE_PLUGIN_ROOT}`, plugin v0.8.0+)
+
 ```
-.agents/                          ← Canonical role definitions (source of truth)
-  README.md                       (overview and usage guide)
-  pipeline.md                     (orchestrator — phases, gates, RCC, JSONL hooks)
-  conventions.md                  (canonical non-negotiables — TS/React/HTTP/styling/testing/a11y/perf/security)
-  roles/
-    pm.md                         (new — features only)
-    architect.md
-    implementer.md
-    reviewer.md
-    prod-readiness.md             (new — conditional, invoked on sensitive:* tags)
-    verifier.md
-  memory/                         (new — JSONL persistence; gitignored)
-    schema.md
-    append.sh
-    prd.jsonl, plans.jsonl, ...   (created on demand by append.sh)
+.claude-plugin/plugin.json          Plugin manifest.
+.claude-plugin/marketplace.json     Marketplace manifest.
 
-.claude/commands/                 ← Claude Code entry points (delegate to .agents/)
-  pipeline.md
-  pm.md                           (new)
-  pm-clarify.md                   (new — thin invoker for the skill)
-  architect.md
-  implement.md
-  review.md
-  verify.md
+commands/                           Claude Code slash commands (auto-namespaced).
+  pipeline.md                       /frontend-team:pipeline
+  pipeline-lite.md                  /frontend-team:pipeline-lite
+  pm.md, pm-clarify.md              /frontend-team:pm, /frontend-team:pm-clarify
+  architect.md, implement.md        /frontend-team:architect, /frontend-team:implement
+  review.md, verify.md              /frontend-team:review, /frontend-team:verify
+  context.md                        /frontend-team:context — seeds canonical docs
 
-agents/                           ← Versioned subagents (plugin)
-  repo-explorer.md                (haiku)
-  frontend-reviewer.md            (sonnet)
-  test-runner.md                  (haiku)
-  verifier.md                     (sonnet, 10-bucket checklist)
-  prod-readiness.md               (haiku, conditional)
+roles/                              Role contracts (source of truth).
+  pm.md, architect.md
+  implementer.md, implementer-lite.md
+  reviewer.md, reviewer-lite.md
+  prod-readiness.md
+  verifier.md
 
-skills/                           ← Versioned skills (plugin + skills.sh)
-  component-conventions/
-  pr-prep/
-  pm-clarify/
-  loop-engineering/
+pipeline.md, pipeline-lite.md       Orchestrators.
+conventions.md                      Stack conventions (plugin default).
 
-.claude-plugin/                   ← Plugin + marketplace manifests
-  plugin.json
-  marketplace.json
+bin/append.sh                       JSONL memory helper. Resolves
+                                    $HOME/.claude/memory/<slug>-<hash>/.
+memory/schema.md                    Memory record schema.
 
-.github/copilot-instructions.md   ← Copilot entry point (paste workflow for .agents/)
+agents/                             Subagents (forked-context helpers).
+  repo-explorer.md, frontend-reviewer.md, spec-reviewer.md
+  test-runner.md, prod-readiness.md, verifier.md
 
-AGENTS.md                         ← This file — generic multi-tool entry point
-CLAUDE.md                         ← Project identity, rules, conventions
-branch-prd.md                     ← Transient PRD artifact (gitignored, features only)
-branch-plan.md                    ← Transient plan artifact (gitignored)
+skills/                             Skills (main-context, also skills.sh).
+  component-conventions/, pr-prep/, pm-clarify/, loop-engineering/
+```
+
+### Per-repo files
+
+```
+CLAUDE.md                           Project identity (always per-repo).
+branch-prd.md                       Transient PRD artifact (features; gitignored).
+branch-plan.md                      Transient plan artifact (gitignored).
+
+# Written on demand to $HOME/.claude/memory/<slug>-<hash>/*.jsonl, NOT per-repo.
+```
+
+### Bootstrapped repo adds (optional, via `ft-bootstrap`)
+
+```
+.agents/
+  roles/, pipeline.md, pipeline-lite.md, conventions.md (repo override),
+  memory/{schema.md, append.sh, *.jsonl}
+
+.claude/commands/                   Un-namespaced /pipeline, /architect, etc.
+.claude/settings.local.json         Memory-helper allowlist (legacy).
+AGENTS.md                           This file, copied from the plugin repo.
 ```
 
 ---
 
 ## Handoff flow
 
-All roles enforce `.agents/conventions.md` (loaded once as canonical
-non-negotiables; subagents that do not inherit CLAUDE.md load it explicitly).
+All roles load conventions in this order: plugin default
+(`${CLAUDE_PLUGIN_ROOT}/conventions.md`), then `.agents/conventions.md` if the
+repo has an override.
 
 ```
 Task
@@ -219,6 +264,6 @@ VERIFIER (10-bucket checklist) → PASS or FAIL
  ↓ FAIL → back to IMPLEMENTER (outer loop, max 3 iterations)
 ```
 
-Every phase appends a JSONL summary to `.agents/memory/`. Downstream phases
+Every phase appends a JSONL summary via the memory helper. Downstream phases
 read summaries first, artifacts second. This is the token discipline that
 keeps the pipeline cheap over a branch's lifecycle.
