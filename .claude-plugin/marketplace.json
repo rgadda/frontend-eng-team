@@ -11,8 +11,8 @@
     {
       "name": "frontend-team",
       "source": "./",
-      "description": "Frontend team pipeline — subagents, skills, slash commands, role contracts, orchestrators, and the JSONL memory helper now all plugin-scoped. Memory lands at $HOME/.claude/memory/<repo-slug>-<hash>/ via bin/append.sh — no .agents/memory/ per repo. Branch artifacts (branch-plan.md / branch-prd.md) still at repo root for PR workflow. React 18 + TypeScript + Vite + Axios + CSS Modules + Jest/RTL + Playwright conventions inlined. 10-bucket verifier with baked-in Security + SRE; prod-readiness fires on plans tagged sensitive:*.",
-      "version": "0.6.0"
+      "description": "Frontend team pipeline — subagents, skills, slash commands, role contracts, orchestrators, JSONL memory helper, and stack conventions now all plugin-scoped. Memory lands at $HOME/.claude/memory/<repo-slug>-<hash>/ via bin/append.sh. Conventions ship at ${CLAUDE_PLUGIN_ROOT}/conventions.md (React 18 / TS 5 / Vite / Axios / CSS Modules / Jest+RTL / Playwright); a repo's .agents/conventions.md overrides on direct conflict. Branch artifacts (branch-plan.md / branch-prd.md) still at repo root for PR workflow. 10-bucket verifier with baked-in Security + SRE; prod-readiness fires on plans tagged sensitive:*.",
+      "version": "0.7.0"
     }
   ]
 }

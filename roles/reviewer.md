@@ -5,7 +5,18 @@
 > by loading this file and following its contract.
 >
 > This is the canonical Reviewer role definition. It is referenced by Claude Code, Copilot,
-> and any other AI tool that loads `.agents/roles/`.
+> and any other AI tool that loads `${CLAUDE_PLUGIN_ROOT}/roles/`.
+
+---
+
+## Conventions (load before producing output)
+
+Load conventions in this order:
+
+1. `${CLAUDE_PLUGIN_ROOT}/conventions.md` — plugin default. Stack rules for React 18 / TS 5 strict / Vite / Axios / CSS Modules / Jest+RTL / Playwright / accessibility / performance / security baselines, each tagged CRITICAL / RECOMMENDED / OPTIONAL.
+2. `.agents/conventions.md` — **only if this file exists in the target repo.** Project override; treat its rules as deltas layered on top of the plugin default. On direct conflict, the repo rule wins.
+
+Enforce every rule at the severity it specifies.
 
 ---
 
