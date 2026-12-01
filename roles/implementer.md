@@ -113,7 +113,7 @@ CRITICAL remains, print the implementation output with those items in
 "Flagged Issues" — do not silently ship. The Reviewer and Verifier will
 catch it, but flagging saves them a loop.
 
-Append one JSONL record to `.agents/memory/implementations.jsonl` when the
+Append one JSONL record to `$(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/implementations.jsonl` when the
 phase terminates: `status: "final"` on convergence, `status: "failed"` if a
 CRITICAL remains after iter 3. Do NOT write per-iteration draft records — only
 the terminal outcome.
@@ -126,13 +126,13 @@ the terminal outcome.
 BR="$(git rev-parse --abbrev-ref HEAD)"
 
 # Plan summary + sensitive tags — this is your primary spec:
-grep "\"branch\":\"$BR\"" .agents/memory/plans.jsonl 2>/dev/null | tail -1
+grep "\"branch\":\"$BR\"" $(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/plans.jsonl 2>/dev/null | tail -1
 
 # Prior implementation attempts on this branch (if the outer FAIL loop iterated):
-grep "\"branch\":\"$BR\"" .agents/memory/implementations.jsonl 2>/dev/null | tail -2
+grep "\"branch\":\"$BR\"" $(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/implementations.jsonl 2>/dev/null | tail -2
 
 # Prior Verifier FAIL — the priority-1 issues become your new spec:
-grep "\"branch\":\"$BR\"" .agents/memory/verifications.jsonl 2>/dev/null | tail -1
+grep "\"branch\":\"$BR\"" $(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/verifications.jsonl 2>/dev/null | tail -1
 ```
 
 Read summaries first; open `branch-plan.md` in full only when a step is
@@ -143,7 +143,7 @@ ambiguous from the summary. This is where the token savings compound.
 ## Memory: write once per phase (final iteration only)
 
 ```bash
-.agents/memory/append.sh implementations.jsonl implementer <final_iter> \
+${CLAUDE_PLUGIN_ROOT}/bin/append.sh implementations.jsonl implementer <final_iter> \
   <final|failed> \
   "<one-paragraph summary: files changed, tests added, flagged issues>" \
   --task "<original task string>" \
@@ -184,7 +184,7 @@ Formula:
 
 Base overhead 8000 covers Claude Code system prompt + tool schemas + auto-loaded CLAUDE.md. Users can tune the constant based on observed UI drift.
 
-When calling `.agents/memory/append.sh`, pass `--tokens-in <N_in> --tokens-out <N_out>` with the same estimates so downstream rollup can sum across phases.
+When calling `${CLAUDE_PLUGIN_ROOT}/bin/append.sh`, pass `--tokens-in <N_in> --tokens-out <N_out>` with the same estimates so downstream rollup can sum across phases.
 
 ---
 

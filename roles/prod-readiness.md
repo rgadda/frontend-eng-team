@@ -88,7 +88,7 @@ list with severity, evidence, and a concrete remediation for every item.
 - Walk the checklist below. Every item is CRITICAL / RECOMMENDED / OPTIONAL /
   N-A with cited evidence.
 - Produce a structured finding list in the required format.
-- Append one JSONL record to `.agents/memory/prod_readiness.jsonl`.
+- Append one JSONL record to `$(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/prod_readiness.jsonl`.
 
 You do NOT run tests, linters, or builds — the `test-runner` and `verifier`
 subagents handle that. You are a code-reading pass focused on risk.
@@ -193,19 +193,19 @@ One sentence for the Verifier: what to focus on / what was already checked.
 BR="$(git rev-parse --abbrev-ref HEAD)"
 
 # Plan summary + sensitive tags:
-grep "\"branch\":\"$BR\"" .agents/memory/plans.jsonl 2>/dev/null | tail -1
+grep "\"branch\":\"$BR\"" $(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/plans.jsonl 2>/dev/null | tail -1
 
 # Implementer summary:
-grep "\"branch\":\"$BR\"" .agents/memory/implementations.jsonl 2>/dev/null | tail -1
+grep "\"branch\":\"$BR\"" $(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/implementations.jsonl 2>/dev/null | tail -1
 
 # Reviewer summary — you don't repeat their generic findings, only add risk-focused ones:
-grep "\"branch\":\"$BR\"" .agents/memory/reviews.jsonl 2>/dev/null | tail -1
+grep "\"branch\":\"$BR\"" $(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/reviews.jsonl 2>/dev/null | tail -1
 ```
 
 ## Memory: write after finishing
 
 ```bash
-.agents/memory/append.sh prod_readiness.jsonl prod_readiness 1 \
+${CLAUDE_PLUGIN_ROOT}/bin/append.sh prod_readiness.jsonl prod_readiness 1 \
   <final|failed> \
   "<one-paragraph summary: verdict, headline finding, tags covered>" \
   --task "<original task string>" \
@@ -242,7 +242,7 @@ Formula:
 
 Base overhead 8000 covers Claude Code system prompt + tool schemas + auto-loaded CLAUDE.md. Users can tune the constant based on observed UI drift.
 
-When calling `.agents/memory/append.sh`, pass `--tokens-in <N_in> --tokens-out <N_out>` with the same estimates so downstream rollup can sum across phases.
+When calling `${CLAUDE_PLUGIN_ROOT}/bin/append.sh`, pass `--tokens-in <N_in> --tokens-out <N_out>` with the same estimates so downstream rollup can sum across phases.
 
 ---
 

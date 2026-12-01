@@ -25,8 +25,8 @@ $ARGUMENTS
    chore, or docs-only change, stop and confirm with the user before writing a
    PRD. If they confirm bug/refactor, tell them to run `/frontend-team:architect` directly.
 5. Load prior PRD and clarification records for the current branch from
-   `.agents/memory/` (see the pm role's Memory section for the exact grep).
-   If `.agents/memory/` does not exist, skip the load silently.
+   `$(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/` (see the pm role's Memory section for the exact grep).
+   If `$(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/` does not exist, skip the load silently.
 6. If the request is ambiguous, ask **at most 3** clarifying questions and stop
    for answers. Do not draft the PRD on assumptions.
 7. Produce the structured PRD output exactly as specified in
@@ -36,8 +36,8 @@ $ARGUMENTS
 8. Run the RCC self-critique. Iterate up to 3 times total.
 9. Write the final PRD to `branch-prd.md` at the project root with the YAML
    header (branch, generated timestamp, status).
-10. Append one JSONL record per iteration to `.agents/memory/prd.jsonl` using
-    `.agents/memory/append.sh` (if the helper exists; else warn once and continue).
+10. Append one JSONL record per iteration to `$(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/prd.jsonl` using
+    `${CLAUDE_PLUGIN_ROOT}/bin/append.sh` (if the helper exists; else warn once and continue).
 11. **STOP.** Print the PRD and wait for human approval at the PRD approval
     gate. Do not invoke the Architect. The pipeline (or the human) does that
     after approval.

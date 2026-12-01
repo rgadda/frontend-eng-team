@@ -113,7 +113,7 @@ Instructions:
   names directly; use `Glob`/`Grep` inline if paths are ambiguous.
 - Apply the 5-item Lite Checklist (from `${CLAUDE_PLUGIN_ROOT}/roles/implementer-lite.md`).
 - Produce the compressed output format defined in `implementer-lite.md`.
-- Append one JSONL record to `.agents/memory/implementations.jsonl` with
+- Append one JSONL record to `$(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/implementations.jsonl` with
   `--tags "lite:true"` (plus any topic tags you extract from the task).
 
 Label this section clearly:
@@ -146,13 +146,13 @@ self-contained compressed contract; the sub-agent loads only this file (not the 
 `reviewer.md`), same rationale as Phase L1.
 
 Instructions:
-- Load the Implementer-lite summary from `.agents/memory/implementations.jsonl` (last
+- Load the Implementer-lite summary from `$(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/implementations.jsonl` (last
   record with `lite:true` on this branch).
 - Read the changed files listed in that summary.
 - Apply the 7-item CRITICAL-only checklist (from `${CLAUDE_PLUGIN_ROOT}/roles/reviewer-lite.md`).
 - Skip RECOMMENDED / OPTIONAL / Positives / Size-check sections entirely.
 - Verdict is binary: `APPROVE` (0 CRITICALs) or `REQUEST CHANGES` (≥1 CRITICAL).
-- Append one JSONL record to `.agents/memory/reviews.jsonl` with `--tags "lite:true"`
+- Append one JSONL record to `$(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/reviews.jsonl` with `--tags "lite:true"`
   and `--questions ""` (empty — lite mode has no sweep pass).
 
 Label this section clearly:
@@ -185,7 +185,7 @@ Compute the rollup with this shell block (same one `pipeline.md:381-397` uses �
 ```bash
 BR="$(git rev-parse --abbrev-ref HEAD)"
 { for f in prd plans implementations reviews prod_readiness verifications; do
-    grep "\"branch\":\"$BR\"" .agents/memory/$f.jsonl 2>/dev/null
+    grep "\"branch\":\"$BR\"" $(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/$f.jsonl 2>/dev/null
   done; } | python3 -c '
 import sys, json
 tin = tout = n = 0
@@ -228,7 +228,7 @@ Wait for user response. Handle each choice:
   do not converge quickly).
 - `escalate` → print the exact command to run: `/pipeline <original task text>`,
   then stop.
-- `merge` → append one JSONL record to `.agents/memory/reviews.jsonl` with
+- `merge` → append one JSONL record to `$(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/reviews.jsonl` with
   `--tags "lite:true,override:true"` and `--decisions "Verdict: OVERRIDE|Critical count: N|Merged with open CRITICALs"`. Print a warning
   that the CRITICALs remain in the code and are the human reviewer's responsibility
   to catch. Stop.

@@ -28,7 +28,7 @@ Follow that file for:
 - Phase 3.5 (Prod-Readiness) — fires only when the plan carries a `sensitive:*` tag
 - Phase 4 (Verifier) — full 10-bucket checklist (FAIL expands sub-item detail)
 - Outer loop logic (FAIL → Implementer → re-verify, capped at 3 iterations)
-- JSONL memory contract at every phase (`.agents/memory/*.jsonl` in the target repo, if present)
+- JSONL memory contract at every phase (`$(${CLAUDE_PLUGIN_ROOT}/bin/append.sh --resolve-dir)/*.jsonl` in the target repo, if present)
 
 **Role definitions are in `${CLAUDE_PLUGIN_ROOT}/roles/`:**
 - PM: `${CLAUDE_PLUGIN_ROOT}/roles/pm.md`
@@ -38,7 +38,7 @@ Follow that file for:
 - Prod-Readiness: `${CLAUDE_PLUGIN_ROOT}/roles/prod-readiness.md`
 - Verifier: `${CLAUDE_PLUGIN_ROOT}/roles/verifier.md`
 
-**Memory (repo-scoped, Phase 1 unchanged):** `.agents/memory/schema.md` + `.agents/memory/append.sh` if present. Phase 2 of the migration relocates these to `~/.claude/memory/`.
+**Memory (plugin-scoped, since Phase 2):** schema is shipped at `${CLAUDE_PLUGIN_ROOT}/memory/schema.md`. Appends via `${CLAUDE_PLUGIN_ROOT}/bin/append.sh` land at `$HOME/.claude/memory/<repo-slug>-<hash>/` — the helper resolves that path from `git rev-parse --show-toplevel` on the user's machine. No per-repo memory directory is required.
 
 ---
 
